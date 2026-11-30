@@ -1,5 +1,7 @@
 # jsonld-repository
 
+[![CI](https://github.com/hermez-agency/jsonld-repository/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hermez-agency/jsonld-repository/actions/workflows/ci.yml)
+
 CRUD repositories over a JSON-LD API, behind one interface — so the code that
 consumes data doesn't care whether it comes from the network or from
 `localStorage`.
