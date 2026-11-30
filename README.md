@@ -77,6 +77,11 @@ throwing on an empty body.
 Reads a collection stored under `path` and filters it in memory. Filters accept
 dotted paths, so `{ "author.name": "Ada" }` reaches into nested objects.
 
+After filtering it also reads API Platform's `page`, `itemsPerPage` (30 when
+only `page` is given) and `order[field]=asc|desc` (dotted paths allowed, e.g.
+`"order[author.name]": "asc"`). `totalItems` is the total before pagination.
+Range and partial filters are not supported.
+
 It is **read-only**: it never writes back, and reading a collection that isn't
 there returns an empty one without creating the key. It exists to feed views
 from fixtures — a demo, a story, a test — with the same calls the HTTP one

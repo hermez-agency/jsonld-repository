@@ -5,6 +5,7 @@ import { createJsonLd } from "jsonld-item"
 import getIdFromObject from "@/getIdFromObject"
 import { filterItems } from "@/filterItems"
 import { getIdFromIri } from "jsonld-item"
+import { orderItems, paginateItems, parseCollectionParams } from "@/collectionParams"
 
 export function localStorageRepository<T>({
   path,
@@ -70,18 +71,26 @@ export function localStorageRepository<T>({
       return { data: found as T }
     },
     getCollection: async (params) => {
-      // params is a filter object: { "key" or "nested.key": value }
+      // params: filters { "key" or "nested.key": value }, plus the API Platform
+      // page, itemsPerPage and order[field]=asc|desc, applied after filtering
       const col = load()
       const items = getItemsArray(col)
 
-      const filtered = filterItems(items, params)
+      const { filters, order, page, itemsPerPage } = parseCollectionParams(params)
+      const filtered = filterItems(items, filters)
+      const pageItems = paginateItems(orderItems(filtered, order), {
+        page,
+        itemsPerPage,
+      })
 
       // Return a fresh JSON-LD collection, filtered, keeping the same shape
       const data = {
         ...col,
       }
 
-      setItemsArray(data, filtered as T[])
+      setItemsArray(data, pageItems as T[])
+      // The total before pagination, as hydra:totalItems reports it
+      data.totalItems = filtered.length
 
       return { data }
     },
