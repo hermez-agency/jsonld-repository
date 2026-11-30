@@ -3,10 +3,7 @@ import { getInStorage, setInStorage } from "ssr-safe-storage"
 import { createJsonLdCollection, JsonLdCollection } from "jsonld-item"
 import { createJsonLd } from "jsonld-item"
 import getIdFromObject from "@/getIdFromObject"
-import {
-  isNestedProperty,
-  nestedProperty,
-} from "@/nestedProperty"
+import { filterItems } from "@/filterItems"
 import { getIdFromIri } from "jsonld-item"
 
 export function localStorageRepository<T>({
@@ -52,40 +49,6 @@ export function localStorageRepository<T>({
   const hasId = (item: any, id: string | undefined) =>
     String(getIdFromObject(item, true)) === getIdFromIri(String(id))
 
-  // Utilitaires de filtrage
-  const normalize = (v: unknown) =>
-    typeof v === "string" ? v.toLowerCase().normalize("NFKD") : v
-
-  const matchValue = (candidate: unknown, expected: unknown) => {
-    // Strict equality for anything that is not a string
-    if (typeof candidate !== "string" || typeof expected !== "string") {
-      // gestion array includes
-      if (Array.isArray(candidate)) {
-        return candidate.includes(expected as any)
-      }
-      return candidate === expected
-    }
-    // Strings match on a case-insensitive substring
-    return normalize(candidate)
-      ?.toString()
-      .includes(normalize(expected)?.toString() ?? "")
-  }
-
-  const matchItemByParams = (
-    item: any,
-    params?: Record<string, unknown>
-  ): boolean => {
-    if (!params || Object.keys(params).length === 0) return true
-
-    return Object.entries(params).every(([path, expected]) => {
-      // Accepts both a plain key and a nested one, "a.b.c"
-      const has = isNestedProperty(item as Record<string, any>, path)
-      if (!has) return false
-      const value = nestedProperty<any, any>(item, path)
-      return matchValue(value, expected)
-    })
-  }
-
   return {
     getItem: async (params) => {
       const col = load()
@@ -111,9 +74,7 @@ export function localStorageRepository<T>({
       const col = load()
       const items = getItemsArray(col)
 
-      const filtered = items.filter((it: any) =>
-        matchItemByParams(it, params as any)
-      )
+      const filtered = filterItems(items, params)
 
       // Return a fresh JSON-LD collection, filtered, keeping the same shape
       const data = {
