@@ -80,6 +80,30 @@ there returns an empty one without creating the key. It exists to feed views
 from fixtures — a demo, a story, a test — with the same calls the HTTP one
 serves in production.
 
+## `memoryRepository`
+
+Same interface, but held in memory and **writable**: `createItem`, `updateItem`,
+`replaceItem` and `removeItem` all work. Seed it with fixtures and a create or
+edit form can be demonstrated without touching storage. It filters like
+`localStorageRepository`.
+
+```ts
+const articles = memoryRepository<Article>({
+  path: "/api/articles",
+  items: [{ "@id": "/api/articles/1", title: "First" }],
+})
+
+const { data } = await articles.createItem({ title: "Draft" })
+data["@id"] // "/api/articles/<generated>" — always under `path`
+
+await articles.removeItem({ "@id": "/api/articles/1" })
+await articles.getItem({ "@id": "/api/articles/1" }) // rejects, like a 404
+```
+
+Nothing is persisted: a reload starts again from the fixtures, and calls resolve
+immediately, with no simulated network latency. The seed array is copied, so
+writes never reach your fixtures.
+
 ## Development
 
 ```bash
