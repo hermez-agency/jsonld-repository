@@ -18,10 +18,7 @@ const matchValue = (candidate: unknown, expected: unknown) => {
     .includes(normalize(expected)?.toString() ?? "")
 }
 
-const matchItemByParams = (
-  item: any,
-  params?: Record<string, unknown>
-): boolean => {
+const matchItemByParams = (item: any, params?: Record<string, unknown>): boolean => {
   if (!params || Object.keys(params).length === 0) return true
 
   return Object.entries(params).every(([path, expected]) => {
@@ -37,7 +34,5 @@ const matchItemByParams = (
  * Keeps the items matching every filter: `{ "key" or "nested.key": value }`.
  * Shared by the repositories that filter in memory.
  */
-export const filterItems = <T>(
-  items: T[],
-  params?: Record<string, unknown>
-): T[] => items.filter((it) => matchItemByParams(it, params))
+export const filterItems = <T>(items: T[], params?: Record<string, unknown>): T[] =>
+  items.filter((it) => matchItemByParams(it, params))
