@@ -104,6 +104,25 @@ Nothing is persisted: a reload starts again from the fixtures, and calls resolve
 immediately, with no simulated network latency. The seed array is copied, so
 writes never reach your fixtures.
 
+## Contract tests
+
+`jsonld-repository/testing` exports a vitest suite that any
+`AsyncRepositoryInterface` must pass: reading, filtering, and identifying an item
+by `@id`, by `id` or by full object, then create, update, replace and remove.
+
+```ts
+import { runRepositoryContract } from "jsonld-repository/testing"
+
+runRepositoryContract(
+  (items) => memoryRepository({ path: "/api/articles", items }),
+  { name: "memoryRepository" }
+)
+```
+
+The factory receives the items to seed and returns a fresh repository. For a
+repository that cannot write, pass `{ readOnly: true }`: the write checks are
+then reported as skipped exceptions instead of being left out silently.
+
 ## Development
 
 ```bash
